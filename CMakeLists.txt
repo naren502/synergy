@@ -21,7 +21,7 @@ set(VERSION_REV 8)
 set(VERSION_STAGE stable)
 set(VERSION "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_REV}")
 
-cmake_minimum_required(VERSION 2.6)
+cmake_minimum_required(VERSION 3.16)
 
 # CMake complains if we don't have this.
 if (COMMAND cmake_policy)
@@ -38,6 +38,11 @@ endif()
 
 # First, declare project (important for prerequisite checks).
 project(synergy C CXX)
+
+if (APPLE)
+	enable_language(OBJC)
+	enable_language(OBJCXX)
+endif()
 
 # put binaries in a different dir to make them easier to find.
 set(EXECUTABLE_OUTPUT_PATH ${PROJECT_SOURCE_DIR}/bin)
@@ -161,37 +166,52 @@ if (UNIX)
 	endif()
 	
 	if (APPLE)
-		message(STATUS "OSX_TARGET_MAJOR=${OSX_TARGET_MAJOR}")
-		message(STATUS "OSX_TARGET_MINOR=${OSX_TARGET_MINOR}")
-
-		if (NOT (OSX_TARGET_MAJOR EQUAL 10))
-			message(FATAL_ERROR "Mac OS X target must be 10.x")
-		endif ()
-
-		if (OSX_TARGET_MINOR LESS 6)
-			# <= 10.5: 32-bit Intel and PowerPC
-			set(CMAKE_OSX_ARCHITECTURES "ppc;i386"
-				CACHE STRING "" FORCE)
-		else()
-			# >= 10.6: Intel only
-			set(CMAKE_OSX_ARCHITECTURES "i386"
-				CACHE STRING "" FORCE)
+		# This tree is built as 64-bit Intel and Apple Silicon. The old
+		# i386/ppc defaults cannot link the current macOS SDK.
+		if (NOT CMAKE_OSX_ARCHITECTURES)
+			if (CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(arm64|aarch64)$")
+				set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "macOS architectures" FORCE)
+			else()
+				set(CMAKE_OSX_ARCHITECTURES "x86_64" CACHE STRING "macOS architectures" FORCE)
+			endif()
 		endif()
-		
-		set(CMAKE_CXX_FLAGS "--sysroot ${CMAKE_OSX_SYSROOT} ${CMAKE_CXX_FLAGS} -DGTEST_USE_OWN_TR1_TUPLE=1")
+		message(STATUS "CMAKE_OSX_ARCHITECTURES=${CMAKE_OSX_ARCHITECTURES}")
+
+		if (NOT CMAKE_OSX_DEPLOYMENT_TARGET)
+			set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version" FORCE)
+		endif()
+		message(STATUS "CMAKE_OSX_DEPLOYMENT_TARGET=${CMAKE_OSX_DEPLOYMENT_TARGET}")
+
+		# throw() is ill-formed in C++17, and this codebase still uses it.
+		set(CMAKE_CXX_STANDARD 14)
+		set(CMAKE_CXX_STANDARD_REQUIRED ON)
+		set(CMAKE_CXX_EXTENSIONS ON)
+		set(CMAKE_OBJCXX_STANDARD 14)
+		set(CMAKE_OBJCXX_STANDARD_REQUIRED ON)
+
+		if (CMAKE_OSX_SYSROOT)
+			set(CMAKE_CXX_FLAGS "--sysroot ${CMAKE_OSX_SYSROOT} ${CMAKE_CXX_FLAGS}")
+			set(CMAKE_OBJCXX_FLAGS "--sysroot ${CMAKE_OSX_SYSROOT} ${CMAKE_OBJCXX_FLAGS}")
+			set(CMAKE_OBJC_FLAGS "--sysroot ${CMAKE_OSX_SYSROOT} ${CMAKE_OBJC_FLAGS}")
+		endif()
+		set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DGTEST_USE_OWN_TR1_TUPLE=1")
 
 		find_library(lib_ScreenSaver ScreenSaver)
 		find_library(lib_IOKit IOKit)
 		find_library(lib_ApplicationServices ApplicationServices)
+		find_library(lib_CoreServices CoreServices)
 		find_library(lib_Foundation Foundation)
 		find_library(lib_Carbon Carbon)
+		find_library(lib_Cocoa Cocoa)
 
 		list(APPEND libs
 			${lib_ScreenSaver}
 			${lib_IOKit}
 			${lib_ApplicationServices}
+			${lib_CoreServices}
 			${lib_Foundation}
 			${lib_Carbon}
+			${lib_Cocoa}
 		)
 
 	else() # not-apple

@@ -45,7 +45,7 @@
 #include <AvailabilityMacros.h>
 #include <IOKit/hidsystem/event_status_driver.h>
 
-#import <appkit/NSEvent.h>
+#import <AppKit/NSEvent.h>
 
 // Set some enums for fast user switching if we're building with an SDK
 // from before such support was added.

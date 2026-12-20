@@ -81,7 +81,11 @@
 #		define SELECT_TYPE_ARG5 (struct timeval *)
 #		define SIZEOF_CHAR 1
 #		define SIZEOF_INT 4
-#		define SIZEOF_LONG 4
+#		if defined(__LP64__)
+#			define SIZEOF_LONG 8
+#		else
+#			define SIZEOF_LONG 4
+#		endif
 #		define SIZEOF_SHORT 2
 #		define STDC_HEADERS 1
 #		define TIME_WITH_SYS_TIME 1
@@ -122,7 +126,11 @@
 #	define SIZE_OF_CHAR		1
 #	define SIZE_OF_SHORT	2
 #	define SIZE_OF_INT		4
-#	define SIZE_OF_LONG		4
+#	if defined(__LP64__)
+#		define SIZE_OF_LONG		8
+#	else
+#		define SIZE_OF_LONG		4
+#	endif
 #endif
 
 // FIXME -- including fp.h from Carbon.h causes a undefined symbol error

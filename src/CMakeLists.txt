@@ -24,8 +24,10 @@ if (WIN32)
 endif()
 
 if (APPLE)
-	set(OPENSSL_PLAT_DIR openssl-osx)
-	set(OPENSSL_INCLUDE ${CMAKE_SOURCE_DIR}/ext/${OPENSSL_PLAT_DIR}/include)
+	# The bundled OpenSSL is i386-only. Use a native library for arm64 and x86_64.
+	set(OPENSSL_USE_STATIC_LIBS TRUE)
+	find_package(OpenSSL REQUIRED)
+	set(OPENSSL_INCLUDE ${OPENSSL_INCLUDE_DIR})
 endif()
 
 if (WIN32)
@@ -37,10 +39,7 @@ endif()
 
 if (UNIX)
 	if (APPLE)
-		set(OPENSSL_LIBS
-		${CMAKE_SOURCE_DIR}/ext/${OPENSSL_PLAT_DIR}/libssl.a
-		${CMAKE_SOURCE_DIR}/ext/${OPENSSL_PLAT_DIR}/libcrypto.a
-		)
+		set(OPENSSL_LIBS ${OPENSSL_LIBRARIES})
 	else()
 		set(OPENSSL_LIBS ssl crypto)
 	endif()
@@ -50,6 +49,7 @@ add_subdirectory(lib)
 add_subdirectory(cmd)
 add_subdirectory(micro)
 
-if (NOT ${CMAKE_SYSTEM_NAME} MATCHES "IRIX")
+option(SYNERGY_BUILD_TESTS "Build unit tests" ON)
+if (SYNERGY_BUILD_TESTS AND NOT ${CMAKE_SYSTEM_NAME} MATCHES "IRIX")
 	add_subdirectory(test)
 endif()

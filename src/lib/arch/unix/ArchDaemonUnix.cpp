@@ -27,6 +27,9 @@
 #include <fcntl.h>
 #include <errno.h>
 #include <cstdlib>
+#ifdef __APPLE__
+#	include <crt_externs.h>
+#endif
 
 //
 // ArchDaemonUnix
@@ -51,8 +54,7 @@ ArchDaemonUnix::~ArchDaemonUnix()
 int
 execSelfNonDaemonized()
 {
-	extern char** NXArgv;
-	char** selfArgv = NXArgv;
+	char** selfArgv = *_NSGetArgv();
 	
 	setenv("_SYNERGY_DAEMONIZED", "", 1);
 	

@@ -39,8 +39,11 @@
 #endif
 
 #if !defined(TYPE_OF_SIZE_4)
-	// Carbon defines SInt32 and UInt32 in terms of long
-#	if SIZEOF_INT == 4 && !defined(__APPLE__)
+	// Carbon defines SInt32 and UInt32 in terms of long on 32-bit macOS.
+	// On LP64, long is 8 bytes, so a 4-byte integer has to be int.
+#	if defined(__APPLE__) && !defined(__LP64__)
+#		define TYPE_OF_SIZE_4 long
+#	elif SIZEOF_INT == 4
 #		define TYPE_OF_SIZE_4 int
 #	else
 #		define TYPE_OF_SIZE_4 long

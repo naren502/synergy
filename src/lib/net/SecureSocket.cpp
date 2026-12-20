@@ -361,31 +361,42 @@ SecureSocket::loadCertificates(String& filename)
 void
 SecureSocket::initContext(bool server)
 {
+	const SSL_METHOD* method;
+
+#if OPENSSL_VERSION_NUMBER < 0x10100000L
 	SSL_library_init();
 
-	const SSL_METHOD* method;
- 
 	// load & register all cryptos, etc.
 	OpenSSL_add_all_algorithms();
 
 	// load all error messages
 	SSL_load_error_strings();
+#else
+	OPENSSL_init_ssl(0, NULL);
+#endif
 
 	if (CLOG->getFilter() >= kINFO) {
 		showSecureLibInfo();
 	}
 
-	// SSLv23_method uses TLSv1, with the ability to fall back to SSLv3
+	// Negotiate TLS. SSLv23_method is the OpenSSL 1.0 spelling of this.
 	if (server) {
+#if OPENSSL_VERSION_NUMBER < 0x10100000L
 		method = SSLv23_server_method();
+#else
+		method = TLS_server_method();
+#endif
 	}
 	else {
+#if OPENSSL_VERSION_NUMBER < 0x10100000L
 		method = SSLv23_client_method();
+#else
+		method = TLS_client_method();
+#endif
 	}
 	
 	// create new context from method
-	SSL_METHOD* m = const_cast<SSL_METHOD*>(method);
-	m_ssl->m_context = SSL_CTX_new(m);
+	m_ssl->m_context = SSL_CTX_new(method);
 
 	// drop SSLv3 support
 	SSL_CTX_set_options(m_ssl->m_context, SSL_OP_NO_SSLv3);
@@ -805,9 +816,11 @@ SecureSocket::showSecureCipherInfo()
 		showCipherStackDesc(sStack);
 	}
 
-	// m_ssl->m_ssl->session->ciphers is not forward compatable, In future release
-	// of OpenSSL, it's not visible, need to use SSL_get_client_ciphers() instead
+#if OPENSSL_VERSION_NUMBER < 0x10100000L
 	STACK_OF(SSL_CIPHER) * cStack = m_ssl->m_ssl->session->ciphers;
+#else
+	STACK_OF(SSL_CIPHER) * cStack = SSL_get_client_ciphers(m_ssl->m_ssl);
+#endif
 		if (cStack == NULL) {
 		LOG((CLOG_DEBUG1 "remote cipher list not available"));
 	}
@@ -821,11 +834,19 @@ SecureSocket::showSecureCipherInfo()
 void
 SecureSocket::showSecureLibInfo()
 {
+#if OPENSSL_VERSION_NUMBER < 0x10100000L
 	LOG((CLOG_INFO "%s",SSLeay_version(SSLEAY_VERSION)));
 	LOG((CLOG_DEBUG1 "openSSL : %s",SSLeay_version(SSLEAY_CFLAGS)));
 	LOG((CLOG_DEBUG1 "openSSL : %s",SSLeay_version(SSLEAY_BUILT_ON)));
 	LOG((CLOG_DEBUG1 "openSSL : %s",SSLeay_version(SSLEAY_PLATFORM)));
 	LOG((CLOG_DEBUG1 "%s",SSLeay_version(SSLEAY_DIR)));
+#else
+	LOG((CLOG_INFO "%s", OpenSSL_version(OPENSSL_VERSION)));
+	LOG((CLOG_DEBUG1 "openSSL : %s", OpenSSL_version(OPENSSL_CFLAGS)));
+	LOG((CLOG_DEBUG1 "openSSL : %s", OpenSSL_version(OPENSSL_BUILT_ON)));
+	LOG((CLOG_DEBUG1 "openSSL : %s", OpenSSL_version(OPENSSL_PLATFORM)));
+	LOG((CLOG_DEBUG1 "%s", OpenSSL_version(OPENSSL_DIR)));
+#endif
 	return;
 }
 
