@@ -144,9 +144,12 @@
 // define NULL
 #include <stddef.h>
 
-// if not c++0x, future proof code by allowing use of nullptr
-#ifndef nullptr
-#	define nullptr NULL
+// Pre-C++11 compilers need a nullptr stand-in. Defining nullptr as a macro
+// breaks modern standard libraries, where nullptr is a keyword.
+#if !defined(__cplusplus) || __cplusplus < 201103L
+#	ifndef nullptr
+#		define nullptr NULL
+#	endif
 #endif
 
 // make assert available since we use it a lot
