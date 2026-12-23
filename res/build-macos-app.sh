@@ -47,7 +47,13 @@ codesign --force --sign - --entitlements "${ROOT}/macos/Synergy/Synergy.entitlem
 	"${APP}/Contents/MacOS/syntool"
 codesign --force --deep --sign - --entitlements "${ROOT}/macos/Synergy/Synergy.entitlements" "${APP}"
 
+ZIP="${ROOT}/dist/Synergy-macos-arm64.zip"
+rm -f "${ZIP}"
+ditto -c -k --keepParent "${APP}" "${ZIP}"
+
 echo "Built ${APP}"
+echo "Package ${ZIP}"
 file "${APP}/Contents/MacOS/Synergy"
 lipo -info "${APP}/Contents/MacOS/Synergy"
 codesign -dv "${APP}" 2>&1 | sed -n '1,12p'
+ls -l "${ZIP}"

@@ -47,13 +47,14 @@ struct ContentView: View {
 
             Spacer()
             Text(model.statusText)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .rotationEffect(.degrees(-90))
-                .frame(width: 18, height: 120)
+                .font(.caption)
+                .foregroundStyle(.primary)
+                .multilineTextAlignment(.center)
+                .lineLimit(4)
+                .padding(.horizontal, 6)
         }
         .padding(.vertical, 16)
-        .frame(width: 52)
+        .frame(width: 96)
         .background(Color(nsColor: .windowBackgroundColor))
     }
 
@@ -131,19 +132,25 @@ struct ContentView: View {
             }
             .padding(8)
         case .addComputers:
-            Form {
-                TextField("Computer name", text: $model.newComputerName)
-                TextField("IP address or hostname", text: $model.newComputerAddress)
-                TextField("Primary computer address", text: $model.settings.serverAddress)
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Add computers")
+                    .font(.title2.weight(.semibold))
+                labeledField("Computer name", text: $model.newComputerName)
+                labeledField("IP address or hostname", text: $model.newComputerAddress)
+                labeledField("Primary computer address", text: $model.settings.serverAddress)
                 Text("Add a computer by name and address when it does not appear on its own. On a secondary Mac, set the primary computer address here.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Button("Add computer") {
                     model.addComputer(name: model.newComputerName, address: model.newComputerAddress)
                     model.save()
                 }
+                .buttonStyle(.borderedProminent)
                 .disabled(model.newComputerName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                Spacer()
             }
             .padding(20)
+            .onChange(of: model.settings.serverAddress) { _, _ in model.save() }
         case .general:
             Form {
                 Picker("Appearance", selection: $model.settings.appearance) {
@@ -194,6 +201,17 @@ struct ContentView: View {
             permissionPage
         case .log:
             logPage
+        }
+    }
+
+    private func labeledField(_ title: String, text: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(.primary)
+            TextField(title, text: text)
+                .textFieldStyle(.roundedBorder)
+                .foregroundStyle(.primary)
         }
     }
 
