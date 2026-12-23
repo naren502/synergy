@@ -14,6 +14,7 @@ config.h
 /ext/gtest-1.6.0
 /dist
 /build
+/macos/Synergy/.build
 /ext/openssl
 /src/gui/Makefile*
 /src/gui/object_script*

@@ -52,7 +52,7 @@ build_openssl() {
 		cd "${src}"
 		./Configure "${target}" no-shared no-tests no-apps \
 			--prefix="${prefix}" \
-			--openssldir="${prefix}/ssl" \
+			--openssldir="/etc/ssl" \
 			-mmacosx-version-min="${deploy}"
 		make -j"${JOBS}"
 		make install_sw

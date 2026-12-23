@@ -44,6 +44,7 @@
 #include <mach-o/dyld.h>
 #include <AvailabilityMacros.h>
 #include <IOKit/hidsystem/event_status_driver.h>
+#include <CoreGraphics/CoreGraphics.h>
 
 #import <AppKit/NSEvent.h>
 
@@ -123,20 +124,17 @@ OSXScreen::OSXScreen(IEventQueue* events, bool isPrimary, bool autoShowHideCurso
 		m_screensaver = new OSXScreenSaver(m_events, getEventTarget());
 		m_keyState	  = new OSXKeyState(m_events);
 		
-		// only needed when running as a server.
-		if (m_isPrimary) {
-		
-#if defined(MAC_OS_X_VERSION_10_9)
-			// we can't pass options to show the dialog, this must be done by the gui.
-			if (!AXIsProcessTrusted()) {
-				throw XArch("assistive devices does not trust this process, allow it in system settings.");
-			}
-#else
-			// now deprecated in mavericks.
-			if (!AXAPIEnabled()) {
-				throw XArch("assistive devices is not enabled, enable it in system settings.");
-			}
-#endif
+		// Keyboard and mouse capture needs Accessibility on every role, and
+		// Input Monitoring on macOS 10.15 and later. The GUI asks for these
+		// before it starts the core.
+		if (!AXIsProcessTrusted()) {
+			throw XArch("This process is not trusted for Accessibility. Allow Synergy in System Settings > Privacy & Security > Accessibility.");
+		}
+		if (!CGPreflightListenEventAccess()) {
+			throw XArch("This process cannot monitor input. Allow Synergy in System Settings > Privacy & Security > Input Monitoring.");
+		}
+		if (!CGPreflightPostEventAccess()) {
+			throw XArch("This process cannot post input events. Allow Synergy in System Settings > Privacy & Security > Accessibility.");
 		}
 		
 		// install display manager notification handler
@@ -791,7 +789,7 @@ OSXScreen::enable()
 	}
 
 	if (!m_eventTapPort) {
-		LOG((CLOG_ERR "failed to create quartz event tap"));
+		LOG((CLOG_ERR "failed to create quartz event tap; grant Accessibility and Input Monitoring, then restart Synergy"));
 	}
 
 	m_eventTapRLSR = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, m_eventTapPort, 0);
