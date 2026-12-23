@@ -6,3 +6,8 @@ macOS Apple Silicon and Intel x64 core:
 macOS Apple silicon app with GUI:
   ./res/build-macos-app.sh
 
+The app zip is dist/Synergy-macos-arm64.zip.
+On a MacBook, unzip it, then if Gatekeeper blocks the ad-hoc signed app:
+  xattr -dr com.apple.quarantine Synergy.app
+  open Synergy.app
+

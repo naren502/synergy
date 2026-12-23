@@ -85,12 +85,12 @@ final class AppModel: ObservableObject {
     func addComputer(name: String, address: String) {
         let cleaned = ConfigWriter.sanitize(name)
         guard !cleaned.isEmpty else { return }
-        let offset = Double(settings.computers.count) * 36
+        let anchor = settings.computers.max(by: { ($0.x + $0.width) < ($1.x + $1.width) })
         let computer = Computer(
             name: cleaned,
             address: address.trimmingCharacters(in: .whitespacesAndNewlines),
-            x: 520 + offset,
-            y: 160 + offset
+            x: (anchor?.x ?? 280) + (anchor?.width ?? 220) + 24,
+            y: anchor?.y ?? 160
         )
         settings.computers.append(computer)
         save()

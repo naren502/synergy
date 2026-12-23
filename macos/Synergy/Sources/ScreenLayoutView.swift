@@ -38,19 +38,28 @@ struct ScreenLayoutView: View {
                 .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
             }
 
-            GeometryReader { _ in
+            ScrollView([.horizontal, .vertical]) {
                 ZStack(alignment: .topLeading) {
                     RoundedRectangle(cornerRadius: 12)
                         .fill(Color(nsColor: .underPageBackgroundColor))
+                        .frame(width: canvasSize.width, height: canvasSize.height)
                     ForEach(model.settings.computers) { computer in
                         ComputerCard(model: model, computer: computer)
                             .offset(x: computer.x, y: computer.y)
                     }
                 }
+                .frame(width: canvasSize.width, height: canvasSize.height, alignment: .topLeading)
             }
             .frame(minHeight: 420)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
         }
         .padding(20)
+    }
+
+    private var canvasSize: CGSize {
+        let maxX = model.settings.computers.map { $0.x + $0.width }.max() ?? 640
+        let maxY = model.settings.computers.map { $0.y + $0.height }.max() ?? 420
+        return CGSize(width: max(720, maxX + 40), height: max(420, maxY + 40))
     }
 }
 
