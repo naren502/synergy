@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>Synergy</string>
+	<key>CFBundleExecutable</key>
+	<string>Synergy</string>
+	<key>CFBundleIdentifier</key>
+	<string>org.synergy-foss.Synergy</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Synergy</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.8.8</string>
+	<key>CFBundleVersion</key>
+	<string>1.8.8</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSSupportsAutomaticTermination</key>
+	<false/>
+	<key>NSSupportsSuddenTermination</key>
+	<false/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright 2002-2016 Synergy contributors. GPL-2.0.</string>
+	<key>NSAccessibilityUsageDescription</key>
+	<string>Synergy needs Accessibility access to share this Mac's keyboard and mouse, and to move the pointer when another computer is in control.</string>
+	<key>NSInputMonitoringUsageDescription</key>
+	<string>Synergy needs Input Monitoring to read keyboard and mouse events while this Mac is sharing them with other computers.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Synergy uses the local network to find nearby computers and to share keyboard and mouse input with them.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_synergy._tcp</string>
+	</array>
+</dict>
+</plist>

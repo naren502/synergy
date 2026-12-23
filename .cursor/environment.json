@@ -1,0 +1,5 @@
+{
+  "platform": "macos",
+  "macos": { "xcode": "27.2" },
+  "install": "bash -lc 'xcodebuild -version && (command -v cmake >/dev/null || brew install cmake) && cmake --version && swiftc --version'"
+}

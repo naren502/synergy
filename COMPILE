@@ -1,5 +1,8 @@
 Compiling: https://github.com/symless/synergy/wiki/Compiling
 
-macOS Apple Silicon and Intel x64:
+macOS Apple Silicon and Intel x64 core:
   ./res/build-macos.sh
+
+macOS Apple silicon app with GUI:
+  ./res/build-macos-app.sh
 
